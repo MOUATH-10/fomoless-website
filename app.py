@@ -477,39 +477,6 @@ def render_spotlight(doc: dict, now: datetime) -> None:
       </div>
     </div>""")
 
-
-def render_topics_and_method(topics: dict) -> None:
-    top = list(topics.values())[:5]
-    best = top[0]["score"] if top and top[0]["score"] else 1.0
-    rows = "".join(
-        f'<div class="fl-topic"><span class="n">{i:02d}</span><span class="name">{esc(t["label"])}</span>'
-        f'<div class="fl-bar"><b style="width:{max(t["score"] / best * 100, 4):.0f}%"></b></div>'
-        f'<span class="v">{t["count"]} art.</span></div>'
-        for i, t in enumerate(top, 1)
-    ) or '<div class="fl-sub">No tagged articles yet.</div>'
-    steps = [
-        ("Extract", "New articles are pulled from 4 RSS feeds and 3 APIs."),
-        ("Load", "The raw data lands untouched in Azure Data Lake Storage (ADLS Gen2)."),
-        ("Transform", "Databricks refines it from Bronze to Silver to Gold: invalid records are set aside "
-                      "with the reason, and newer articles from stronger sources score higher."),
-        ("Serve", "The Gold data goes to MongoDB Atlas, which powers this page and the subscribers’ morning email."),
-    ]
-    step_html = "".join(
-        f'<div class="fl-step"><i>{i:02d}</i><div><b>{name}</b><span>{text}</span></div></div>'
-        for i, (name, text) in enumerate(steps, 1)
-    )
-    html_block(f"""
-    <div class="fl fl-section" id="topics">
-      <div class="fl-eyebrow">Rising topics</div>
-      <div class="fl-h2" role="heading" aria-level="2">What the field is talking about</div>
-      <div class="fl-sub">The five topics with the highest total score across today's articles.</div>
-    </div>
-    <div class="fl fl-grid-2">
-      <div class="fl-panel"><div class="fl-panel-title">Topic leaderboard<span>by trend score</span></div>{rows}</div>
-      <div class="fl-panel"><div class="fl-panel-title">How the radar works<span>ELT · daily at 06:00</span></div>{step_html}</div>
-    </div>""")
-
-
 def article_card(doc: dict, rank: int | None, max_score: float, now: datetime) -> str:
     score = float(doc.get("final_trend_score") or 0)
     pct = max(min(score / max_score * 100, 100), 3)
