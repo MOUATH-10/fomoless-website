@@ -661,8 +661,6 @@ top_article = fetch(load_feed, {}, SORT_OPTIONS["Trending now"], 1)
 if top_article:
     render_spotlight(top_article[0], now)
 
-render_topics_and_method(topics)
-
 # ---- Explore: native widgets drive a MongoDB query ----
 html_block("""
 <div class="fl fl-section" id="explore">
